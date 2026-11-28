@@ -70,6 +70,16 @@ const nextConfig = {
   // OpenNext re-bundles for Workers. Marking these external makes Next copy the packages' full,
   // untraced directories into the standalone output instead, carrying the whole file through.
   serverExternalPackages: ["pg", "pg-cloudflare", "@prisma/client"],
+  // The cloudflare Prisma client's `.wasm?module` import goes through Turbopack's wasm loader,
+  // whose dynamic path the tracer can't narrow ("matches 17712 files"), so every route traced
+  // every top-level package: the Studio's bundle reached 277 MB, past Vercel's 250 MB limit.
+  // None of these build/dev tools is loaded at runtime.
+  outputFileTracingExcludes: {
+    "*": [
+      "node_modules/{prisma,typescript,prettier,wrangler,eslint,tsx,@cloudflare/workers-types}/**",
+      "node_modules/.pnpm/{prisma,typescript,prettier,wrangler,eslint,tsx,@cloudflare+workers-types}@*/**",
+    ],
+  },
   images: {
     // Uploads are resized by Cloudflare Image Transformations (see the loader); every width
     // below is a separate transformation against the free plan's 5,000 a month, so keep it short.

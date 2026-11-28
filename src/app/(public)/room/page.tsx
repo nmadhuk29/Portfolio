@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { MoodBoard } from "@/components/public/MoodBoard";
-import { getContact, getRoom, getSettings } from "@/lib/content";
-import { realImage } from "@/lib/placeholders";
+import { getAbout, getContact, getRoom, getSettings } from "@/lib/content";
+import { shareImageFor } from "@/lib/share-image";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSettings();
+  const [settings, about] = await Promise.all([getSettings(), getAbout()]);
   const description = `A visual sketchbook from ${settings.seo.title}.`;
-  const shareImage = realImage(settings.seo.ogImage);
+  const shareImage = shareImageFor(settings.seo.ogImage, about.portrait);
 
   return {
     title: "The Drawing Room",
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `The Drawing Room | ${settings.seo.title}`,
       description,
       url: "/room",
-      ...(shareImage ? { images: [shareImage] } : {}),
+      ...(shareImage ? { images: [shareImage.url] } : {}),
     },
   };
 }

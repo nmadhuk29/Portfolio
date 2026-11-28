@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
 import { Footer } from "@/components/public/Footer";
 import { Nav } from "@/components/public/Nav";
-import { getContact, getResume, getSettings } from "@/lib/content";
-import { realImage } from "@/lib/placeholders";
+import { getAbout, getContact, getResume, getSettings } from "@/lib/content";
+import { shareImageFor } from "@/lib/share-image";
 import { DESIGN_WIDTH, PHONE_MAX_WIDTH, siteScale } from "@/lib/site-scale";
 import { getSiteUrl } from "@/lib/site-url";
 import { defaultSiteSettings } from "@/schemas/settings";
@@ -56,9 +56,9 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSettings();
+  const [settings, about] = await Promise.all([getSettings(), getAbout()]);
   const siteUrl = getSiteUrl(settings.domain);
-  const shareImage = realImage(settings.seo.ogImage);
+  const shareImage = shareImageFor(settings.seo.ogImage, about.portrait);
 
   return {
     metadataBase: siteUrl,
@@ -72,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: settings.seo.title,
       description: settings.seo.description,
       url: "/",
-      ...(shareImage ? { images: [shareImage] } : {}),
+      ...(shareImage ? { images: [shareImage.url] } : {}),
     },
     /* Only the card type: X reads the title, description and image from each page's og: tags
        when the twitter: ones are absent, so the pages need nothing extra and cannot drift. */

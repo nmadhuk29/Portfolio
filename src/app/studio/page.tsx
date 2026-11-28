@@ -4,7 +4,8 @@ import { AvailabilityCard } from "@/components/studio/AvailabilityCard";
 import { SettingsDangerZone } from "@/components/studio/SettingsDangerZone";
 import { ShareImage } from "@/components/studio/ShareImage";
 import { Status } from "@/generated/prisma/client";
-import { getContact, getSettings } from "@/lib/content";
+import { getAbout, getContact, getSettings } from "@/lib/content";
+import { shareImageFor } from "@/lib/share-image";
 import { type DraftPart, partEdited } from "@/lib/draft-diff";
 import type { SectionKey } from "@/lib/sections";
 import { getPublishChecks, getRecentActivity, getSectionRows, getStorageUsage } from "@/lib/studio";
@@ -34,15 +35,17 @@ function StatusPill({ edited }: Readonly<{ edited: boolean }>) {
 
 export default async function StudioHomePage() {
   await requireOwnerOrSignIn();
-  const [log, rows, storage, contact, contactVersion, settings, allChecks] = await Promise.all([
-    getRecentActivity(),
-    getSectionRows(),
-    getStorageUsage(),
-    getContact(Status.DRAFT),
-    getStudioDraftVersion("contact"),
-    getSettings(Status.DRAFT),
-    getPublishChecks(),
-  ]);
+  const [log, rows, storage, contact, contactVersion, settings, about, allChecks] =
+    await Promise.all([
+      getRecentActivity(),
+      getSectionRows(),
+      getStorageUsage(),
+      getContact(Status.DRAFT),
+      getStudioDraftVersion("contact"),
+      getSettings(Status.DRAFT),
+      getAbout(Status.DRAFT),
+      getPublishChecks(),
+    ]);
   const activity = foldRepeats(log).slice(0, 6);
   // What needs fixing leads the list; what already passes follows it.
   const checks = [...allChecks].sort((a, b) => Number(a.ok) - Number(b.ok));
@@ -72,6 +75,7 @@ export default async function StudioHomePage() {
       null,
     );
   const { title, description, ogImage } = settings.seo;
+  const shareImage = shareImageFor(ogImage, about.portrait);
 
   return (
     <section className="studio-page studio-settings" aria-labelledby="studio-home-title">
@@ -187,8 +191,8 @@ export default async function StudioHomePage() {
             </ul>
             <p className="studio-settings__caption">How a shared link looks</p>
             <Link className="studio-settings__share" href={studioHref("/settings?open=seo")}>
-              {ogImage ? (
-                <ShareImage url={ogImage.url} />
+              {shareImage ? (
+                <ShareImage url={shareImage.url} />
               ) : (
                 <span className="studio-settings__share-empty">No share image yet</span>
               )}

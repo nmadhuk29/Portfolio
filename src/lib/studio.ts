@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { Status } from "@/generated/prisma/client";
-import { getContact, getResume, getSettings, getWork } from "@/lib/content";
+import { getAbout, getContact, getResume, getSettings, getWork } from "@/lib/content";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
 import { partEdited } from "@/lib/draft-diff";
 import { publishChecks } from "@/lib/publish-checks";
@@ -33,12 +33,13 @@ export const hasPendingChanges = cache(async () => {
 
 /** What a visitor would notice is missing, checked against the drafts as they stand. */
 export const getPublishChecks = cache(async () => {
-  const [rows, resume, settings, work, contact] = await Promise.all([
+  const [rows, resume, settings, work, contact, about] = await Promise.all([
     getSectionRows(),
     getResume(Status.DRAFT),
     getSettings(Status.DRAFT),
     getWork(Status.DRAFT),
     getContact(Status.DRAFT),
+    getAbout(Status.DRAFT),
   ]);
 
   return publishChecks({
@@ -46,6 +47,7 @@ export const getPublishChecks = cache(async () => {
     settings,
     work,
     contact,
+    about,
     drafts: sectionKeys.flatMap((key) => {
       const draft = rows.find((row) => row.key === key && row.status === Status.DRAFT);
       return draft ? [{ key, data: draft.data }] : [];

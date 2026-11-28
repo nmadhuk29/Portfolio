@@ -94,12 +94,3 @@ docker-compose.override.yml
 *.local
 tmp/
 temp/
-
-# design research notes and legacy static references stay local
-reports/
-research_notes/
-index_6.html
-admin_1.html
-
-# agent tooling (local only)
-.agents/

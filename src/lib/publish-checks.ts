@@ -1,6 +1,7 @@
 import type { SectionKey } from "@/lib/sections";
 import { studioSectionLabels } from "@/lib/studio-nav";
-import type { Contact, Resume, Settings, Work } from "@/schemas";
+import { shareImageFor } from "@/lib/share-image";
+import type { About, Contact, Resume, Settings, Work } from "@/schemas";
 import { placeholderWhatsapp } from "@/schemas/contact";
 
 export type PublishCheck = Readonly<{
@@ -15,6 +16,7 @@ type PublishCheckInput = Readonly<{
   settings: Settings;
   work: Work;
   contact: Contact;
+  about: About;
   /** Every draft as stored, to look through for pictures with no description. */
   drafts: ReadonlyArray<{ key: SectionKey; data: unknown }>;
 }>;
@@ -39,9 +41,11 @@ export function publishChecks({
   settings,
   work,
   contact,
+  about,
   drafts,
 }: PublishCheckInput): PublishCheck[] {
   const { title, description, ogImage } = settings.seo;
+  const shareImage = shareImageFor(ogImage, about.portrait);
   const hasSearchText = Boolean(title.trim() && description.trim());
   const silentProjects = work.lanes
     .flatMap((lane) => lane.projects)
@@ -65,8 +69,12 @@ export function publishChecks({
       path: "/settings?open=seo",
     },
     {
-      ok: Boolean(ogImage),
-      label: ogImage ? "Share image set" : "No share image for link previews",
+      ok: Boolean(shareImage),
+      label: !shareImage
+        ? "No share image for link previews"
+        : shareImage.fromPortrait
+          ? "Link previews show your About portrait"
+          : "Share image set",
       path: "/settings?open=seo",
     },
     {
