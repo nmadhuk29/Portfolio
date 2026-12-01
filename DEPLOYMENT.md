@@ -59,6 +59,7 @@ How the two halves talk to each other:
    - `NEXT_PUBLIC_MEDIA_URL=https://media.nmadhukumar.com`
    - `NEXT_PUBLIC_SITE_URL=https://nmadhukumar.com` (LinkedIn/Instagram card thumbnails are resized and edge-cached from here; unset, they load full-size and uncached)
    - `DATABASE_URL` (see below)
+   - `NEXT_PUBLIC_CF_BEACON_TOKEN`: the site token from **Analytics & Logs → Web Analytics → Add a site** (choose the manual JS snippet and copy only the `token` value; leave automatic injection off so the beacon isn't loaded twice). Unset, no analytics script loads.
 
 ## One-time Vercel setup
 

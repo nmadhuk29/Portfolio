@@ -110,6 +110,14 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
     <>
       <script dangerouslySetInnerHTML={{ __html: siteScaleScript }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {/* Cloudflare Web Analytics. The token is public (it ships in the page); unset, nothing loads. */}
+      {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN })}
+        />
+      )}
       <div className={settings.appearance.motion ? undefined : "motion-disabled"}>
         <Nav contact={contact} settings={settings} resumeUrl={resume.pdf?.url} />
         {children}

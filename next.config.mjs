@@ -99,8 +99,8 @@ const nextConfig = {
   },
   async headers() {
     const isDev = process.env.NODE_ENV === "development";
-    // Cloudflare injects the Web Analytics beacon into every proxied HTML response, so the
-    // script and the endpoint it reports to have to be allowed here or the browser blocks it.
+    // The public layout loads Cloudflare's Web Analytics beacon (NEXT_PUBLIC_CF_BEACON_TOKEN), so
+    // the script and the endpoint it reports to have to be allowed here or the browser blocks it.
     const scriptSrc = `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ""}`;
     const contentSecurityPolicy = [
       "default-src 'self'",

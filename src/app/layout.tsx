@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
@@ -51,7 +52,11 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       data-scroll-behavior="smooth"
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Only Vercel serves /_vercel/insights; the Cloudflare build (public site) would 404 on it. */}
+        {process.env.VERCEL && <Analytics />}
+      </body>
     </html>
   );
 }

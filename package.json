@@ -39,6 +39,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@prisma/client-runtime-utils": "7.10.0",
+    "@vercel/analytics": "^2.0.1",
     "aws4fetch": "^1.0.20",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",

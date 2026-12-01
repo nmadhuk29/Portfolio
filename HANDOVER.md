@@ -56,6 +56,7 @@ Full table and where each goes: `DEPLOYMENT.md`. Template: `.env.example`. Summa
 | `NEXT_PUBLIC_MEDIA_URL`                                                  | build variable    | yes                              | `https://media.nmadhukumar.com`            |
 | `NEXT_PUBLIC_SITE_URL`                                                   | build variable    | yes                              | `https://nmadhukumar.com`                  |
 | `STUDIO_URL`                                                             | build variable    | **do not set**                   | Worker build fails without it              |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN`                                            | build variable    | no                               | Cloudflare Web Analytics site token        |
 | `PUBLIC_SITE_URL`                                                        | no                | yes                              | Required for Vercel production builds      |
 | `REVALIDATE_SECRET`                                                      | secret            | yes                              | Must match on both                         |
 
