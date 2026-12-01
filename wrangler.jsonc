@@ -16,7 +16,7 @@
     "enabled": true,
   },
   // Created by `wrangler hyperdrive create <name> --connection-string=<DATABASE_URL>`.
-  // Paste the resulting id below — see DEPLOYMENT.md.
+  // Paste the resulting id below — see docs/DEPLOYMENT.md.
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
@@ -46,7 +46,7 @@
     },
   ],
   // Uploads (bucket `images`) are no longer bound here: they are served from R2's custom domain
-  // and written by the studio on Vercel through R2's S3 API — see DEPLOYMENT.md.
+  // and written by the studio on Vercel through R2's S3 API — see docs/DEPLOYMENT.md.
   "r2_buckets": [
     // Backs OpenNext's incremental cache — see open-next.config.ts. Create it once with
     // `wrangler r2 bucket create madhuportfolio-cache`.

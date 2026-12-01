@@ -47,7 +47,7 @@ const allowedMimeTypes = new Set([
    only the client's word - it decides how the file is served back, not what it
    contains - which is why `finishUpload` checks the file's leading bytes, and why
    the media hostname must send `nosniff` (a Cloudflare Transform Rule, see
-   DEPLOYMENT.md - R2 serves those files directly, so next.config.mjs headers never
+   docs/DEPLOYMENT.md - R2 serves those files directly, so next.config.mjs headers never
    reach them). */
 export function normalizeMimeType(contentType: string) {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";

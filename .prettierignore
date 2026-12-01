@@ -1,2 +1,5 @@
 # Written by pnpm; a formatter must never rewrite it.
 pnpm-lock.yaml
+
+# Google Search Console checks this file byte for byte.
+public/google*.html

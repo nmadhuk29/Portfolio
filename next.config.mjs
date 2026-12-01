@@ -3,7 +3,7 @@ import mediaHosts from "./src/lib/media-hosts.json" with { type: "json" };
 // Uploads are served from R2's custom domain (e.g. https://media.nmadhukumar.com), no trailing slash.
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL ?? "";
 
-// On Vercel this deployment serves only the studio (see DEPLOYMENT.md): studio.<domain> has no
+// On Vercel this deployment serves only the studio (see docs/DEPLOYMENT.md): studio.<domain> has no
 // /studio segment, so every studio link and the middleware rewrite that backs it need to agree
 // on the same base path. Exposed to the browser bundle too, since Rail/LoginForm build hrefs client-side.
 const studioBase = process.env.VERCEL ? "" : "/studio";
@@ -47,7 +47,7 @@ if (
   process.env.NEXT_PRIVATE_STANDALONE === "true" &&
   !process.env.STUDIO_URL
 ) {
-  throw new Error("STUDIO_URL must be set for the Worker build (see DEPLOYMENT.md).");
+  throw new Error("STUDIO_URL must be set for the Worker build (see docs/DEPLOYMENT.md).");
 }
 
 // The studio PUTs uploads to this account's R2 endpoint only; any other account's is refused.

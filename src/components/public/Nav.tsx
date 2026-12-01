@@ -18,7 +18,7 @@ type NavProps = Readonly<{
 /* The link itself opens the PDF in a new tab; this saves a copy alongside it.
    `download` is ignored on a link to another origin and the PDF lives on the
    media domain, so the `?download=1` copy relies on the Cloudflare Transform
-   Rule that answers it with `Content-Disposition: attachment` (DEPLOYMENT.md).
+   Rule that answers it with `Content-Disposition: attachment` (docs/DEPLOYMENT.md).
    Loaded in a hidden frame rather than a clicked link so that, without the
    rule, the PDF renders out of sight instead of replacing this page. */
 function downloadResume(url: string) {

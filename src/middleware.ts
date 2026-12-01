@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { studioContentSecurityPolicy } from "@/lib/studio-csp";
 
-// On Vercel this deployment serves only the studio (see DEPLOYMENT.md), at the bare path instead
+// On Vercel this deployment serves only the studio (see docs/DEPLOYMENT.md), at the bare path instead
 // of /studio, so /login, /api/*, Next's own assets, and old /studio links must NOT get re-prefixed.
 //
 // Kept as `middleware.ts` despite Next 16's deprecation warning: `proxy.ts` only runs on the Node.js
