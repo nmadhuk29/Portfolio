@@ -94,3 +94,4 @@ docker-compose.override.yml
 *.local
 tmp/
 temp/
+SEO-PLAYBOOK.md

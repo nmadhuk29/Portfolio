@@ -3,6 +3,7 @@ import { preconnect } from "react-dom";
 import { Footer } from "@/components/public/Footer";
 import { Nav } from "@/components/public/Nav";
 import { getAbout, getContact, getResume, getSettings } from "@/lib/content";
+import { realImage } from "@/lib/placeholders";
 import { shareImageFor } from "@/lib/share-image";
 import { DESIGN_WIDTH, PHONE_MAX_WIDTH, siteScale } from "@/lib/site-scale";
 import { getSiteUrl } from "@/lib/site-url";
@@ -85,10 +86,16 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   // (React sends them as a Link header) saves the first image from each a DNS + TLS round trip.
   if (process.env.NEXT_PUBLIC_MEDIA_URL) preconnect(process.env.NEXT_PUBLIC_MEDIA_URL);
   preconnect("https://i.ytimg.com");
-  const [contact, settings, resume] = await Promise.all([getContact(), getSettings(), getResume()]);
+  const [contact, settings, resume, about] = await Promise.all([
+    getContact(),
+    getSettings(),
+    getResume(),
+    getAbout(),
+  ]);
   const siteUrl = getSiteUrl(settings.domain).toString();
   const { linkedin, instagram, youtube } = contact.socials;
   const sameAs = [linkedin, instagram, youtube].filter((value): value is string => Boolean(value));
+  const portrait = realImage(about.portrait);
   const jsonLd = JSON.stringify([
     {
       "@context": "https://schema.org",
@@ -96,6 +103,12 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       name: settings.site?.ownerName ?? defaultSiteSettings.ownerName,
       url: siteUrl,
       email: contact.email,
+      description: settings.seo.description,
+      ...(portrait ? { image: new URL(portrait.url, siteUrl).toString() } : {}),
+      // ponytail: fixed facts, not Studio fields; move into Settings if they ever change often.
+      jobTitle: "Video Editor",
+      address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressCountry: "IN" },
+      knowsAbout: ["Video editing", "Podcast editing", "Ad films", "Event videos", "Documentary"],
       sameAs,
     },
     {

@@ -8,7 +8,8 @@ import { PHONE_MAX_WIDTH } from "@/lib/site-scale";
 import { initialTimecode, useTimecode } from "@/lib/use-timecode";
 import type { Hero as HeroData } from "@/schemas";
 
-type HeroProps = Readonly<{ data: HeroData }>;
+/** `heading`: read by search engines and screen readers only (the SEO title), ahead of the visible headline. */
+type HeroProps = Readonly<{ data: HeroData; heading?: string }>;
 
 const PHONE = `(max-width: ${PHONE_MAX_WIDTH}px)`;
 
@@ -26,7 +27,7 @@ function posterOf(video: Readonly<{ url: string; poster?: string }>, width: numb
   };
 }
 
-export function Hero({ data }: HeroProps) {
+export function Hero({ data, heading }: HeroProps) {
   const [wordIndex, setWordIndex] = useState(0);
   /* Deleting cut words in the studio can leave the rotation past the end of the
      shortened list, which rendered the headline with a hole in it. */
@@ -213,6 +214,7 @@ export function Hero({ data }: HeroProps) {
       <div className="wrap hero__content">
         <span className="slate">{data.eyebrow}</span>
         <h1>
+          {heading ? <span className="sr-only">{`${heading}. `}</span> : null}
           <span>{data.line1}</span>
           <span>
             {data.line2} <em key={cutWord}>{cutWord}</em>.

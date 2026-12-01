@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { MoodBoard } from "@/components/public/MoodBoard";
 import { getAbout, getContact, getRoom, getSettings } from "@/lib/content";
 import { shareImageFor } from "@/lib/share-image";
+import { defaultSiteSettings } from "@/schemas/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, about] = await Promise.all([getSettings(), getAbout()]);
-  const description = `A visual sketchbook from ${settings.seo.title}.`;
+  const owner = settings.site?.ownerName ?? defaultSiteSettings.ownerName;
+  const description = `The Drawing Room: ${owner}'s sketchbook of off-clock ideas, rides, stills and experiments, from a Bengaluru video editor. Move anything around.`;
   const shareImage = shareImageFor(settings.seo.ogImage, about.portrait);
 
   return {

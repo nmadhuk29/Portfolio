@@ -68,7 +68,7 @@ export default async function PortfolioPage() {
       <a href="#work" className="skip">
         {settings.site?.navigation?.skipLinkLabel ?? defaultSiteSettings.navigation.skipLinkLabel}
       </a>
-      <Hero data={hero} />
+      <Hero data={hero} heading={settings.seo.title} />
       <AboutBlock
         data={about}
         fallbackImage={settings.fallbackImage}
