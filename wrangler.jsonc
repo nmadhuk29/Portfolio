@@ -7,6 +7,9 @@
   // Served only on its custom domain. The workers.dev and preview hostnames sit outside that
   // zone's /cdn-cgi handling, where OpenNext's /cdn-cgi/image route is an open image proxy.
   "workers_dev": false,
+  // Keep runtime variables set in the dashboard (e.g. REVALIDATE_SECRET) across git deploys;
+  // without it every `wrangler deploy` drops dashboard plain-text vars not listed here.
+  "keep_vars": true,
   "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
