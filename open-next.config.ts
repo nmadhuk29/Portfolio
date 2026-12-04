@@ -24,7 +24,7 @@ export default defineCloudflareConfig({
     shouldLazilyUpdateOnCacheHit: false,
   }),
   tagCache: d1NextTagCache,
-  // ponytail: per-isolate de-dupe only; a handful of pages and rare publishes don't need more.
+  // ponytail: per-isolate de-dupe only; a handful of pages and rare publishes don't need more; switch to the Durable Object queue if publishes start racing.
   queue: memoryQueue,
   // Serve a cached page from the Worker's own routing layer instead of booting the Next server to
   // do it. That server boot is the single biggest slice of per-request CPU here, and a cache hit

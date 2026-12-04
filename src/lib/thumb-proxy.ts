@@ -8,6 +8,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 const MAX_TARGET_URL_LENGTH = 2048;
 // ponytail: counted per Worker isolate, not globally. The per-IP rate limit is the real guard;
 // this only stops one isolate from holding a pile-up of slow upstream fetches at once.
+// Move to a Durable Object counter if upstream starts rate-limiting us across isolates.
 const MAX_IN_FLIGHT = 6;
 let inFlight = 0;
 

@@ -10,7 +10,7 @@ import { hasRevalidateSecret } from "@/lib/revalidate";
    and the reason goes to the log ("Health check"). */
 
 // ponytail: per-instance cache, so a burst of requests to one instance runs the checks once.
-// Each new instance still runs them on its first request.
+// Each new instance still runs them on its first request; move to KV if an uptime monitor polls often enough to cost DB load.
 const RESULT_TTL_MS = 10_000;
 let lastResult: { at: number; ok: boolean; checks: Record<string, CheckResult> } | undefined;
 
