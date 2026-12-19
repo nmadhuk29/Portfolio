@@ -1117,6 +1117,15 @@ button {
   text-transform: uppercase;
 }
 
+.public-footer__credit {
+  color: var(--text-2);
+  transition: color 0.2s var(--e-cut);
+}
+
+.public-footer__credit:hover {
+  color: var(--accent-text);
+}
+
 /* On phones and tablets the public page is a fitted 1280px artboard, so width
    breakpoints intentionally stay in desktop mode. Trim only the footer's
    vertical rhythm on touch-first devices; hybrid laptops keep desktop spacing. */

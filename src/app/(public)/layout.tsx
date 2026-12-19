@@ -116,6 +116,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       "@type": "WebSite",
       name: settings.seo.title,
       url: siteUrl,
+      creator: { "@type": "Organization", name: "Lyptron", url: "https://lyptron.com" },
     },
   ]).replace(/</g, "\\u003c");
 

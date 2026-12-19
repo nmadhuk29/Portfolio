@@ -125,6 +125,15 @@ export function Footer({ contact, settings }: FooterProps) {
           {footer.copyrightPrefix} {year} {site.ownerName ?? defaultSiteSettings.ownerName}
         </span>
         <span>{footer.closingLine}</span>
+        {/* No noreferrer: Lyptron's analytics should see visits that come from here. */}
+        <a
+          className="public-footer__credit"
+          href="https://lyptron.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Website by Lyptron
+        </a>
         {/* Phone layout only, where the page is long enough to want the way back. */}
         <a className="public-footer__top" href="#top">
           Back to top <span aria-hidden="true">↑</span>
