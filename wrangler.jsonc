@@ -17,6 +17,8 @@
   },
   "observability": {
     "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": false },
   },
   // Created by `wrangler hyperdrive create <name> --connection-string=<DATABASE_URL>`.
   // Paste the resulting id below — see docs/DEPLOYMENT.md.
