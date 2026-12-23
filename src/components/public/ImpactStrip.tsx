@@ -76,15 +76,15 @@ export function ImpactStrip({
   const [dragOver, setDragOver] = useState<number | null>(null);
   const ref = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // Null until the browser has looked, so the served HTML carries the real numbers, not zeros.
+  const [visible, setVisible] = useState<boolean | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        if (!entry) return;
+        setVisible(entry.isIntersecting);
+        if (entry.isIntersecting) observer.disconnect();
       },
       { threshold: 0.4 },
     );
@@ -146,7 +146,9 @@ export function ImpactStrip({
           <div className="impact__stats">
             {data.stats.map((stat) => (
               <div key={stat.label}>
-                <strong>{visible ? <CountUp value={stat.value} /> : "0"}</strong>
+                <strong>
+                  {visible === null ? stat.value : visible ? <CountUp value={stat.value} /> : "0"}
+                </strong>
                 <span>{stat.label}</span>
               </div>
             ))}

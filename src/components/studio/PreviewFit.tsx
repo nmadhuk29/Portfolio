@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { previewScale, wholeIsReadable } from "@/lib/preview-fit";
+import { previewScale, isReadableWhole } from "@/lib/preview-fit";
 
 // The live site's design width (DESIGN_WIDTH in the public layout): below it the
 // site zooms the desktop layout down instead of reflowing, and so does this.
@@ -55,7 +55,7 @@ export function PreviewFit({ device, whole, onFit, children }: PreviewFitProps) 
         height: sizer.offsetHeight / applied,
       };
       // The phone frame scrolls its own page, so it is always shown whole.
-      const showWhole = whole ?? (device === "mobile" || wholeIsReadable(steadyPane, content));
+      const showWhole = whole ?? (device === "mobile" || isReadableWhole(steadyPane, content));
       const scale = previewScale(paneSize, content, showWhole);
       /* Sizes are whole pixels, so the same content measures a hair differently
          at each zoom. Ignoring that hair is what stops the two chasing each other. */

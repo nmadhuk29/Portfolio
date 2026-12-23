@@ -1270,33 +1270,6 @@ a.studio-drop__file:hover {
   }
 }
 
-/* Held here when a rail link is pressed with an unsaved draft on the page. */
-.studio-rail__guard {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  gap: 0.7rem;
-  margin: 0.75rem;
-  padding: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  background: var(--ink-900, #17171b);
-  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.45);
-}
-
-.studio-rail__guard p {
-  margin: 0;
-  color: var(--d-fg, #ededf0);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.studio-rail__guard div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
 /* The panel's fields are drawn as underlines on a transparent ground, and a
    transparent <select> makes the browser paint its native option list on white -
    white text on white paper, unreadable. `color-scheme` tells the browser to

@@ -25,7 +25,7 @@ function boxSizeFits(bytes: Uint8Array, fileBytes: number) {
 }
 
 /** The allowed MIME type these leading bytes of a `fileBytes`-long file belong to, or null if none match. */
-export function sniffMimeType(bytes: Uint8Array, fileBytes: number): string | null {
+function sniffMimeType(bytes: Uint8Array, fileBytes: number): string | null {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return "image/jpeg";
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "image/png";
   if (ascii(bytes, 0, 6) === "GIF87a" || ascii(bytes, 0, 6) === "GIF89a") return "image/gif";

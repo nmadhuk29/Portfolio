@@ -49,19 +49,19 @@ export function Rail({ edited }: RailProps) {
       dirtySection)
     : "";
 
-  const leave = (href: string) => {
+  const leavePage = (href: string) => {
     setPendingHref(null);
     router.push(href);
   };
 
-  const saveThenLeave = async (href: string) => {
+  const saveThenLeavePage = async (href: string) => {
     if (uploadBlocked) {
       pushToast(`${uploadLabel} is still uploading. Wait for it to finish.`, "info");
       return;
     }
     await saveDraft();
     if (useStudioStore.getState().dirtySection) return;
-    leave(href);
+    leavePage(href);
   };
 
   return (
@@ -125,7 +125,7 @@ export function Rail({ edited }: RailProps) {
               className="studio-ins-btn studio-ins-btn--danger"
               type="button"
               disabled={isSaving}
-              onClick={() => leave(pendingHref)}
+              onClick={() => leavePage(pendingHref)}
             >
               Discard and go
             </button>
@@ -133,7 +133,7 @@ export function Rail({ edited }: RailProps) {
               className="studio-ins-btn studio-ins-btn--primary"
               type="button"
               disabled={isSaving}
-              onClick={() => void saveThenLeave(pendingHref)}
+              onClick={() => void saveThenLeavePage(pendingHref)}
             >
               {isSaving ? "Saving..." : "Save, then go"}
             </button>

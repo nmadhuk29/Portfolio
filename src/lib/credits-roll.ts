@@ -25,7 +25,7 @@ const NEAR_END = 0.72;
 const FINAL_STRETCH = 0.8;
 
 /** Scroll distance as an HH:MM:SS:FF timecode at 24fps, one frame per 4px. */
-export function formatTimecode(scrollY: number) {
+export function formatScrollTimecode(scrollY: number) {
   const frames = Math.max(0, Math.floor(scrollY / 4));
   const seconds = Math.floor(frames / 24);
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60, frames % 24]

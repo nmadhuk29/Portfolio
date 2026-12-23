@@ -55,7 +55,7 @@ function describeLimits(endpoint: UploadEndpoint) {
   return `Choose ${kinds} under ${Math.round(maxBytes / (1024 * 1024))}MB.`;
 }
 
-async function discard(key: string) {
+async function discardUpload(key: string) {
   try {
     /* A repeated `finishUpload` running alongside may already have recorded this key;
        its row would then point at nothing. Leave the object to it. */
@@ -136,14 +136,14 @@ export async function finishUpload(key: string): Promise<FinishUploadResult> {
       bytes <= 0 ||
       bytes > config.maxBytes
     ) {
-      await discard(key);
+      await discardUpload(key);
       return { ok: false, error: describeLimits(endpoint) };
     }
 
     // The stored type is still only the browser's claim, so check it against the bytes.
     const actualMime = verifiedMimeType(await readObjectStart(key, SIGNATURE_BYTES), mime, bytes);
     if (!actualMime) {
-      await discard(key);
+      await discardUpload(key);
       return {
         ok: false,
         error: `This file's contents do not match its type. ${describeLimits(endpoint)}`,
@@ -160,7 +160,7 @@ export async function finishUpload(key: string): Promise<FinishUploadResult> {
     return { ok: true, media };
   } catch (error) {
     console.error(`Recording the upload ${key} failed`, error);
-    await discard(key);
+    await discardUpload(key);
     return { ok: false, error: "Could not record the upload." };
   }
 }

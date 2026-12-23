@@ -3,8 +3,9 @@
 import { Prisma, Status } from "@/generated/prisma/client";
 import { requireOwner } from "@/auth";
 import { getDb } from "@/lib/db";
+import { toInputJson } from "@/lib/input-json";
 import { shareMediaReferenceLock } from "@/lib/media-usage";
-import { updateContent } from "@/lib/revalidate";
+import { expireContentCache } from "@/lib/revalidate";
 import { sectionSchemas } from "@/lib/studio-drafts";
 import type { SectionKey } from "@/lib/sections";
 import { fieldLabel } from "@/lib/studio-labels";
@@ -49,32 +50,6 @@ function readablePath(path: ReadonlyArray<PropertyKey>): string {
       typeof segment === "string" || typeof segment === "number",
   );
   return segments.map((_, index) => fieldLabel(segments.slice(0, index + 1))).join(" / ");
-}
-
-function toInputJsonValue(value: unknown): Prisma.InputJsonValue | null {
-  if (value === null) {
-    return null;
-  }
-
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return value;
-  }
-
-  if (Array.isArray(value)) {
-    return value.map(toInputJsonValue);
-  }
-
-  if (typeof value === "object") {
-    return toInputJson(value);
-  }
-
-  throw new Error("Section data must be JSON serializable.");
-}
-
-function toInputJson(value: object): Prisma.InputJsonObject {
-  return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [key, toInputJsonValue(entry)]),
-  );
 }
 
 /* `expectedVersion` is the draft's `updatedAt` as it stood when the editor loaded
@@ -150,7 +125,7 @@ export async function saveDraft(
       return row;
     });
 
-    updateContent(section);
+    expireContentCache(section);
 
     return { ok: true, data: parsed.data, version: saved.updatedAt.toISOString() };
   } catch (error) {

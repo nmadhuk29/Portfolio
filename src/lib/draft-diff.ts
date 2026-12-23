@@ -46,7 +46,7 @@ function valueAt(data: unknown, path: string): unknown {
     .reduce<unknown>((value, key) => (isJsonRecord(value) ? value[key] : undefined), data);
 }
 
-function partOf(data: unknown, { only, except }: DraftPart): unknown {
+function pickPart(data: unknown, { only, except }: DraftPart): unknown {
   if (only) return only.map((path) => valueAt(data, path));
   if (except && isJsonRecord(data)) {
     return Object.fromEntries(Object.entries(data).filter(([key]) => key !== except));
@@ -55,7 +55,7 @@ function partOf(data: unknown, { only, except }: DraftPart): unknown {
 }
 
 /** Whether a section's draft, or one part of it, differs from what is published. */
-export function partEdited(
+export function isPartEdited(
   rows: readonly SectionRow[],
   section: string,
   part: DraftPart = {},
@@ -65,6 +65,6 @@ export function partEdited(
 
   return Boolean(
     draft &&
-    (!published || !jsonValuesEqual(partOf(draft.data, part), partOf(published.data, part))),
+    (!published || !jsonValuesEqual(pickPart(draft.data, part), pickPart(published.data, part))),
   );
 }

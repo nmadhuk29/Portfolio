@@ -7,7 +7,7 @@ import type { ReelKind } from "@/lib/reel";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 /** What the viewer is showing: a reel of some kind, or a still photo. */
-export type ViewerKind = ReelKind | "photo";
+type ViewerKind = ReelKind | "photo";
 
 /** The text and still of one item in the viewer; the media itself is passed as children. */
 export type ViewerItem = Readonly<{

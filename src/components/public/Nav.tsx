@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavReel } from "@/components/public/NavReel";
-import { defaultSiteSettings } from "@/schemas/settings";
+import { defaultSiteSettings } from "@/schemas/settings-defaults";
 import type { Contact, Settings } from "@/schemas";
 
 type NavProps = Readonly<{

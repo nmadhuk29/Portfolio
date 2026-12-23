@@ -6,6 +6,7 @@ import { MediaViewer, type ViewerItem } from "@/components/public/MediaViewer";
 import { preconnectReelHosts, ReelEmbed } from "@/components/public/ReelEmbed";
 import { SectionTimeline } from "@/components/public/SectionTimeline";
 import { pageZoom } from "@/lib/page-zoom";
+import { transformedVideoSrc } from "@/lib/media-src";
 import { reelBadge, reelThumbnail, resolveReel } from "@/lib/reel";
 import type { TimelinePosition } from "@/lib/section-timeline";
 import { useScrollPager } from "@/lib/use-scroll-pager";
@@ -528,7 +529,13 @@ export function WorkConsole({
      layout is holding it, so every layout draws it from here. */
   function cardFace(project: WorkProject, laneLabel: string, sizes: string) {
     const reel = resolveReel(project);
-    const thumbnail = reelThumbnail(reel, failedThumbs);
+    /* An upload with no still of its own shows its opening frame, made at the edge. An image
+       and not the video's poster, because only an image waits until the card is near. */
+    const openingFrame =
+      reel.file && transformedVideoSrc(reel.file, "mode=frame,time=0s,width=640");
+    const thumbnail =
+      reelThumbnail(reel, failedThumbs) ??
+      (openingFrame && !failedThumbs.has(openingFrame) ? openingFrame : null);
     const badge = reelBadge(reel.kind);
 
     return (
@@ -547,8 +554,8 @@ export function WorkConsole({
               }
             />
           ) : reel.file ? (
-            /* An upload with no still of its own shows its opening frame; the
-               #t nudge makes Safari paint one from metadata alone. */
+            /* No frame to be had (a file hosted elsewhere, or a failed one): the video shows
+               its own, and the #t nudge makes Safari paint it from metadata alone. */
             <video
               src={`${reel.file}#t=0.1`}
               preload="metadata"

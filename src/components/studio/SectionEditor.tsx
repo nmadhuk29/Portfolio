@@ -287,7 +287,7 @@ function findPreviewPath(
 ): readonly (string | number)[] | null {
   const matches: Array<Readonly<{ path: readonly (string | number)[]; score: number }>> = [];
 
-  const visit = (entry: EditorValue, entryPath: readonly (string | number)[]) => {
+  const searchEntry = (entry: EditorValue, entryPath: readonly (string | number)[]) => {
     if (typeof entry === "string") {
       const lastSegment = entryPath.at(-1);
       if (typeof lastSegment === "string" && nonContentKeys.has(lastSegment)) return;
@@ -306,16 +306,16 @@ function findPreviewPath(
     }
 
     if (Array.isArray(entry)) {
-      entry.forEach((item, index) => visit(item, [...entryPath, index]));
+      entry.forEach((item, index) => searchEntry(item, [...entryPath, index]));
       return;
     }
 
     if (isEditorObject(entry)) {
-      Object.entries(entry).forEach(([key, item]) => visit(item, [...entryPath, key]));
+      Object.entries(entry).forEach(([key, item]) => searchEntry(item, [...entryPath, key]));
     }
   };
 
-  visit(value, path);
+  searchEntry(value, path);
   matches.sort((left, right) => right.score - left.score);
   return matches[0]?.path ?? null;
 }
@@ -694,7 +694,7 @@ function TextEditor({
   }
 
   const text = typeof value === "string" ? value : "";
-  const set = (next: string) => onChange(path, value === null ? next || null : next);
+  const changeText = (next: string) => onChange(path, value === null ? next || null : next);
 
   return isMultiline(text, String(path.at(-1) ?? "")) ? (
     <textarea
@@ -704,7 +704,7 @@ function TextEditor({
       aria-label={label}
       aria-describedby={describedBy}
       autoFocus
-      onChange={(event) => set(event.target.value)}
+      onChange={(event) => changeText(event.target.value)}
     />
   ) : (
     <input
@@ -713,7 +713,7 @@ function TextEditor({
       aria-label={label}
       aria-describedby={describedBy}
       autoFocus
-      onChange={(event) => set(event.target.value)}
+      onChange={(event) => changeText(event.target.value)}
     />
   );
 }
@@ -1217,7 +1217,7 @@ function GroupView({
      section is about: its headline, its list of projects. */
   const isWording = ([key]: [string, EditorValue]) => path.length === 0 && key.endsWith("Label");
   const wording = entries.filter(isWording);
-  const row = ([key, entry]: [string, EditorValue]) => {
+  const renderRow = ([key, entry]: [string, EditorValue]) => {
     const childPath = [...path, key];
     const { label, hint } = describeField(childPath);
     const id = `studio-${childPath.join("-")}`;
@@ -1354,9 +1354,9 @@ function GroupView({
 
   return (
     <div className="studio-ins-rows">
-      {entries.filter((entry) => !isWording(entry)).map(row)}
+      {entries.filter((entry) => !isWording(entry)).map(renderRow)}
       {wording.length > 0 ? <p className="studio-ins-rows__caption">Small labels</p> : null}
-      {wording.map(row)}
+      {wording.map(renderRow)}
     </div>
   );
 }
@@ -1879,9 +1879,9 @@ export function SectionEditor({
   useEffect(() => {
     if (!formState.isDirty) return;
 
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    const blockUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", blockUnload);
+    return () => window.removeEventListener("beforeunload", blockUnload);
   }, [formState.isDirty]);
 
   const selectedPath =

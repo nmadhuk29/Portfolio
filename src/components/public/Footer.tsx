@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { whatsAppHref } from "@/lib/contact-links";
-import { defaultSiteSettings } from "@/schemas/settings";
+import { defaultSiteSettings } from "@/schemas/settings-defaults";
 import type { Contact, Settings } from "@/schemas";
 
 type FooterProps = Readonly<{

@@ -1,8 +1,8 @@
-import { partEdited, type DraftPart, type SectionRow } from "@/lib/draft-diff";
+import { isPartEdited, type DraftPart, type SectionRow } from "@/lib/draft-diff";
 import type { SectionKey } from "@/lib/sections";
 
 // "" on the studio deployment (bare paths), "/studio" everywhere else — see next.config.mjs.
-export const STUDIO_BASE = process.env.NEXT_PUBLIC_STUDIO_BASE ?? "/studio";
+const STUDIO_BASE = process.env.NEXT_PUBLIC_STUDIO_BASE ?? "/studio";
 export const studioHome = STUDIO_BASE || "/";
 export function studioHref(path: string) {
   return `${STUDIO_BASE}${path}`;
@@ -112,7 +112,7 @@ export function studioTabFor(
 /** The Studio's own name for every part of the site whose saved edits are not live yet. */
 export function editedLabels(rows: readonly SectionRow[]): string[] {
   return [...studioTabs, ...siteDetails].flatMap((item) =>
-    item.section && partEdited(rows, item.section, item.part) ? [item.label] : [],
+    item.section && isPartEdited(rows, item.section, item.part) ? [item.label] : [],
   );
 }
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ItemIdSchema, uniqueIds } from "./item-id";
+import { ItemIdSchema, requireUniqueIds } from "./item-id";
 import { ExternalLinkSchema } from "./links";
 import { ImageUrlSchema, VideoUrlSchema } from "./media";
 
@@ -118,7 +118,7 @@ export const RoomSchema = z.object({
       ]),
     )
     .max(30)
-    .superRefine(uniqueIds),
+    .superRefine(requireUniqueIds),
 });
 
 export type Room = z.infer<typeof RoomSchema>;

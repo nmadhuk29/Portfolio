@@ -98,7 +98,7 @@ erDiagram
     User ||--o{ Session : "signs in as"
     User {
         string email
-        string password "bcrypt hash"
+        string password "PBKDF2 hash"
         enum role "OWNER"
     }
     Session {
@@ -124,20 +124,20 @@ erDiagram
         string message
     }
     LoginAttempt {
-        string key "email or IP"
+        string key "email, IP or trusted address"
         int failures
         datetime lockedUntil
     }
 ```
 
-| Table          | Holds                                                                     |
-| -------------- | ------------------------------------------------------------------------- |
-| `Section`      | All content. One row per section per status (unique on `key` + `status`). |
-| `Media`        | A record of every uploaded file in R2, with its size and type.            |
-| `User`         | The single Studio owner.                                                  |
-| `Session`      | One row per signed-in device. Deleting it signs that device out.          |
-| `LoginAttempt` | Failed sign-ins per email and per IP, for the lockout.                    |
-| `Activity`     | The log of saves, publishes and reverts shown in the Studio.              |
+| Table          | Holds                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `Section`      | All content. One row per section per status (unique on `key` + `status`).                          |
+| `Media`        | A record of every uploaded file in R2, with its size and type.                                     |
+| `User`         | The single Studio owner.                                                                           |
+| `Session`      | One row per signed-in device. Deleting it signs that device out.                                   |
+| `LoginAttempt` | Failed sign-ins per email and per IP, for the lockout, and addresses the owner has signed in from. |
+| `Activity`     | The log of saves, publishes and reverts shown in the Studio.                                       |
 
 The sections, in page order, are listed in `src/lib/sections.ts`:
 
@@ -155,7 +155,7 @@ The sections, in page order, are listed in `src/lib/sections.ts`:
 | `contact`    | Email, social links, availability status                   | `ContactBlock.tsx`                       |
 | `settings`   | Site title, SEO, share image, navigation, footer, domain   | used across the layout                   |
 
-The default content for every section is in `prisma/seed.ts`. It fills a fresh database, and the site falls back to it in local development when no database is set.
+The default content for every section is in `prisma/seed.ts`. It fills a fresh database, and the site falls back to it when a section has no row yet, or in local development when no database is set. The menu, footer and brand defaults are in `src/schemas/settings-defaults.ts`.
 
 ## 4. From an edit to the live site
 
@@ -219,8 +219,8 @@ sequenceDiagram
 ```
 
 - **Code:** `src/actions/media.ts` (server side), `src/lib/media-upload-client.ts` (browser side), `src/lib/file-signature.ts` (checks the file really is the image or video it claims to be).
-- **Allowed hosts:** `src/lib/media-hosts.json` lists the only domains images and videos may come from. The schemas and the Content Security Policy both read it.
-- **Deleting:** a file still used by a draft or the live site cannot be deleted. **Settings → unused uploads** finds and removes files nothing uses (`getUnusedMedia`, `purgeUnusedMedia`).
+- **Allowed hosts:** `src/lib/media-hosts.json` lists the outside domains images and videos may come from, besides our own media domain (`NEXT_PUBLIC_MEDIA_URL`). The schemas and the Content Security Policy both read it.
+- **Deleting:** a file still used by a draft or the live site cannot be deleted. **Settings → unused uploads** finds and removes files nothing uses, leaving alone anything added in the last day (`getUnusedMedia`, `purgeUnusedMedia`).
 
 ## 6. How the public site stays fast
 
@@ -241,12 +241,14 @@ flowchart LR
 - `open-next.config.ts` stores the cache in R2 (`madhuportfolio-cache`) with a regional copy in front, and uses D1 (`madhuportfolio-tag-cache`) to track which tags were cleared.
 - `src/lib/db.ts` connects through **Hyperdrive** on the Worker and through `DATABASE_URL` everywhere else.
 - `src/app/api/revalidate/route.ts` is the only way the cache is cleared. It requires `REVALIDATE_SECRET`.
+- Uploaded videos are resized by Cloudflare (`/cdn-cgi/media/`), which also makes the opening-frame still for a video with no thumbnail (`src/lib/media-src.ts`).
+- LinkedIn and Instagram thumbnails are fetched by `/api/linkedin-thumb` and `/api/instagram-thumb`, which share `src/lib/thumb-proxy.ts`. If a thumbnail cannot be fetched, the card falls back to its cover.
 
 ## 7. Sign-in and security
 
-- **One owner account.** Auth.js v5 with an email and password (`src/auth.ts`, `src/auth.config.ts`). Passwords are stored as bcrypt hashes. Create or reset it with `pnpm admin:create`.
+- **One owner account.** Auth.js v5 with an email and password (`src/auth.ts`, `src/auth.config.ts`). Passwords are stored as salted PBKDF2-SHA256 hashes (`src/lib/password.ts`); older bcrypt hashes still work. Create or reset it with `pnpm admin:create`.
 - **Sessions** last a week and are stored in the database, so changing the password signs out every device (`src/lib/studio-sessions.ts`).
-- **Lockout:** five wrong passwords lock the email or IP, starting at 1 minute and doubling up to 1 hour (`src/lib/login-throttle.ts`).
+- **Lockout:** five wrong passwords lock the email or IP, starting at 1 minute and doubling up to 1 hour. An address the owner has signed in from before is not held back by the email lock, so other people's failed tries cannot lock the owner out there (`src/lib/login-throttle.ts`).
 - **Studio pages** get a fresh nonce-based Content Security Policy on each load (`src/lib/studio-csp.ts`, applied in `src/middleware.ts`).
 - **Everything the Studio saves** is validated by Zod on the server, whatever the browser sends.
 - **Secrets** live only in Vercel and Cloudflare. `.env` is git-ignored; `.env.example` lists every variable with empty values.
@@ -260,7 +262,8 @@ flowchart LR
 │   ├── schema.prisma      Database tables (see section 3)
 │   ├── migrations/        Every change to the tables, applied in order
 │   └── seed.ts            Default content for every section
-├── public/                Static files served as-is (favicon, verification files)
+├── public/                Static files served as-is: favicon, iPhone icon, Google verification,
+│                          and _headers (Cloudflare cache rule for built files)
 ├── scripts/
 │   ├── create-admin.ts    pnpm admin:create: make or reset the Studio owner
 │   ├── rewrite-media-urls.ts  pnpm media:rewrite-urls: point stored files at a new media domain
@@ -281,6 +284,7 @@ flowchart LR
     ├── lib/               Shared logic: content reads, database, caching, media, helpers
     ├── stores/            Studio client state (unsaved changes, upload lock)
     ├── styles/            tokens.css (colours, type), base.css, mobile.css, Studio styles
+    ├── fonts/             The headline font (Newsreader) and its licence, loaded in app/layout.tsx
     ├── generated/         Prisma client, generated on install (git-ignored)
     ├── auth.ts            Sign-in setup
     └── middleware.ts      Studio routing, sign-in check, security headers
@@ -303,18 +307,29 @@ flowchart LR
 | `docker-compose.dev.yml`         | An optional local PostgreSQL for development                           |
 | `.env.example`                   | Every environment variable, with empty values                          |
 
+**Not in the repo.** `.gitignore` keeps local files the site's source does not need out of git:
+
+| Ignored                                                  | Why                                           |
+| -------------------------------------------------------- | --------------------------------------------- |
+| `.env`, `.env.*`, `.dev.vars`, keys and credential files | Secrets. Only `.env.example` is committed     |
+| `node_modules/`, `.pnpm-store/`                          | Installed by `pnpm install`                   |
+| `.next/`, `.open-next/`, `.wrangler/`, `*.tsbuildinfo`   | Build output and local caches                 |
+| `src/generated/`, `next-env.d.ts`, `cloudflare-env.d.ts` | Generated types and Prisma client             |
+| `.claude/`, `.vscode/`, `scratchpad/`, `SEO-PLAYBOOK.md` | Editor settings, tool files and private notes |
+
 ## 9. Where to change what
 
 | I want to                                 | Change                                                                                                                                                                                                                                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Change text, images or links on the site  | Nothing in code. Use the Studio.                                                                                                                                                                                                                                                                 |
 | Change how a section looks                | Its component in `src/components/public/` and the styles in `src/styles/base.css` / `mobile.css`                                                                                                                                                                                                 |
-| Change colours or fonts everywhere        | `src/styles/tokens.css`                                                                                                                                                                                                                                                                          |
+| Change colours everywhere                 | `src/styles/tokens.css`                                                                                                                                                                                                                                                                          |
+| Change fonts                              | Loaded in `src/app/layout.tsx` (headline files in `src/fonts/`), assigned in `src/styles/tokens.css`                                                                                                                                                                                             |
 | Add a field to a section                  | 1. Add it to the schema in `src/schemas/<section>.ts` (with a default). 2. Show it in the component. 3. Add its default to `prisma/seed.ts`. 4. The Studio's panel builds its fields from the section's data, so the field appears there; give it a readable name in `src/lib/studio-labels.ts`. |
 | Add a whole new section                   | Add the key to `src/lib/sections.ts`, a schema in `src/schemas/`, register it in `src/lib/section-schemas.ts`, add a reader in `src/lib/content.ts`, defaults in `prisma/seed.ts`, then render it in `src/app/(public)/page.tsx`                                                                 |
 | Change a database table                   | Edit `prisma/schema.prisma`, then `pnpm prisma:migrate` to create a migration                                                                                                                                                                                                                    |
 | Allow images from a new domain            | `src/lib/media-hosts.json`                                                                                                                                                                                                                                                                       |
-| Change Studio routing or security headers | `src/middleware.ts` and `next.config.mjs` (keep both halves in step, see section 2)                                                                                                                                                                                                              |
+| Change Studio routing or security headers | `src/middleware.ts` and `next.config.mjs` (keep both halves in step, see section 2). A new file in `public/` that Studio pages use must also be added to `STUDIO_PASSTHROUGH` in the middleware                                                                                                  |
 
 ## 10. Run it locally
 

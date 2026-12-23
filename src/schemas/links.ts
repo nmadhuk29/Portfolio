@@ -8,7 +8,7 @@ export const ExternalLinkSchema = z.url({ protocol: /^https$/ });
 
 /** A path on this site (`/room`) or an anchor on the current page (`#work`). A leading `//`
     would be read as another host, so it is refused. */
-export const InternalLinkSchema = z
+const InternalLinkSchema = z
   .string()
   .regex(/^(?:\/(?!\/)|#)[^\s\\]*$/, "Use a path on this site, like /room or #work.");
 

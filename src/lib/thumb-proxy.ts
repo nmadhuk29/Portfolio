@@ -48,7 +48,7 @@ function edgeCache() {
 
 /** Runs `lookup` only if the request passes the size, per-IP rate and concurrency limits.
     A still already in the edge cache is served from there, ahead of every limit. */
-export async function withThumbLimits(request: Request, lookup: () => Promise<Response>) {
+async function withThumbLimits(request: Request, lookup: () => Promise<Response>) {
   const target = new URL(request.url).searchParams.get("url") ?? "";
   if (target.length > MAX_TARGET_URL_LENGTH) {
     return new Response("Link too long.", { status: 414 });
@@ -87,7 +87,7 @@ const MAX_REDIRECTS = 3;
 /** Fetches `url`, following at most three redirects by hand. Every address along the way,
     the first included, must be https and pass `isAllowed`; otherwise this resolves to null.
     `redirect: "follow"` would let the upstream send the Worker anywhere, internal or not. */
-export async function fetchAllowed(
+async function fetchAllowed(
   url: URL,
   isAllowed: (url: URL) => boolean,
   init: RequestInit,
@@ -112,7 +112,7 @@ export async function fetchAllowed(
    script here. Returns the bare type to send, or null to refuse the image. */
 const RASTER_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 
-export function rasterImageType(contentType: string | null) {
+function rasterImageType(contentType: string | null) {
   const type = (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
   return RASTER_TYPES.has(type) ? type : null;
 }
@@ -150,18 +150,148 @@ async function readUpTo(body: ReadableStream<Uint8Array>, maxBytes: number) {
 const MAX_HTML_BYTES = 512 * 1024;
 
 /** The page's first 512KB as text; anything past that is never downloaded. */
-export async function readHtmlPrefix(response: Response) {
+async function readHtmlPrefix(response: Response) {
   if (!response.body) return "";
   const { bytes } = await readUpTo(response.body, MAX_HTML_BYTES);
   return new TextDecoder().decode(bytes);
 }
 
 /** The whole body, or null as soon as it passes `maxBytes`. */
-export async function readCappedBody(response: Response, maxBytes: number) {
+async function readCappedBody(response: Response, maxBytes: number) {
   if (!response.body || Number(response.headers.get("content-length") ?? 0) > maxBytes) {
     await response.body?.cancel();
     return null;
   }
   const { bytes, overflow } = await readUpTo(response.body, maxBytes);
   return overflow ? null : bytes;
+}
+
+/** Where one site keeps a post's still, and which of its hosts may be asked for it. */
+type ThumbnailSource = Readonly<{
+  site: string;
+  /** Answer to a link that is not one of the site's posts. */
+  badLinkMessage: string;
+  getPostId: (link: string) => string | null;
+  /** The embed page, not the post itself: it is meant to be fetched by other sites, so it
+      answers without a signed-in session. */
+  embedUrl: (postId: string) => string;
+  /** Domains the page may come from, subdomains included. */
+  pageDomains: readonly string[];
+  /** Domains the image may come from: a tampered page must not point the Worker elsewhere. */
+  imageDomains: readonly string[];
+  /** Tried before the page's `og:image`, for a site whose embed page has none. */
+  findImage?: (html: string) => string | undefined;
+}>;
+
+const OG_IMAGE_PATTERN =
+  /<meta[^>]{1,2000}(?:property|name)=["']og:image(?::secure_url)?["'][^>]{1,2000}content=["']([^"']+)["']|<meta[^>]{1,2000}content=["']([^"']+)["'][^>]{1,2000}(?:property|name)=["']og:image(?::secure_url)?["']/i;
+
+const FETCH_TIMEOUT_MS = 6000;
+const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+
+function withTimeout(ms: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, cancel: () => clearTimeout(timer) };
+}
+
+function isOnDomain({ hostname }: URL, domains: readonly string[]) {
+  return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
+// Signed media URLs sit HTML-escaped in the markup, so `&` arrives as `&amp;`. Passed straight
+// to fetch that breaks the signature and the image 404s upstream.
+function decodeHtmlEntities(value: string) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+const describeRefusal = (response: Response | null) =>
+  response ? `HTTP ${response.status}` : "redirect refused or too many hops";
+
+async function lookupThumbnail(request: Request, source: ThumbnailSource) {
+  const link = new URL(request.url).searchParams.get("url");
+  const postId = link ? source.getPostId(link) : null;
+  if (!postId) return new Response(source.badLinkMessage, { status: 400 });
+
+  /* Every failure is logged: the card quietly falls back to its cover, so the log (Workers Logs)
+     is the only place a change on the site's side that breaks every thumbnail shows up. */
+  const unavailable = (message: string, cause?: unknown) => {
+    console.warn(`${source.site} thumbnail for ${postId}: ${message}`, cause ?? "");
+    return new Response(message, {
+      status: 404,
+      headers: { "cache-control": "public, max-age=300" },
+    });
+  };
+
+  const page = withTimeout(FETCH_TIMEOUT_MS);
+  let html: string;
+  try {
+    const response = await fetchAllowed(
+      new URL(source.embedUrl(postId)),
+      (url) => isOnDomain(url, source.pageDomains),
+      {
+        signal: page.signal,
+        headers: {
+          // Says what this is - a link preview - the way a chat app's unfurler does.
+          "user-agent":
+            "Mozilla/5.0 (compatible; MadhuEditLinkPreview/1.0; +https://nmadhukumar.com)",
+          accept: "text/html",
+        },
+      },
+    );
+    if (!response?.ok) return unavailable("Post page unavailable.", describeRefusal(response));
+    html = await readHtmlPrefix(response);
+  } catch (error) {
+    return unavailable("Post page unavailable.", error);
+  } finally {
+    page.cancel();
+  }
+
+  const ogMatch = OG_IMAGE_PATTERN.exec(html);
+  const rawImageUrl = source.findImage?.(html) ?? ogMatch?.[1] ?? ogMatch?.[2];
+  if (!rawImageUrl) return unavailable("No preview image found.");
+  let imageUrl: URL;
+  try {
+    imageUrl = new URL(decodeHtmlEntities(rawImageUrl));
+  } catch (error) {
+    return unavailable("No preview image found.", error);
+  }
+
+  const image = withTimeout(FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetchAllowed(imageUrl, (url) => isOnDomain(url, source.imageDomains), {
+      signal: image.signal,
+    });
+    if (!response?.ok) return unavailable("Preview image unavailable.", describeRefusal(response));
+    const contentType = rasterImageType(response.headers.get("content-type"));
+    if (!contentType) {
+      await response.body?.cancel();
+      return unavailable("Preview image unavailable.");
+    }
+    const body = await readCappedBody(response, MAX_IMAGE_BYTES);
+    if (!body) return unavailable("Preview image too large.");
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": contentType,
+        // A post's image never changes once published, so it can be held for a long while.
+        "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+      },
+    });
+  } catch (error) {
+    return unavailable("Preview image unavailable.", error);
+  } finally {
+    image.cancel();
+  }
+}
+
+/** Streams a post's still back through this site's own origin, so the browser never talks to
+    the other site. Any failure answers 404, which a card treats like having no still. */
+export function proxyThumbnail(request: Request, source: ThumbnailSource) {
+  return withThumbLimits(request, () => lookupThumbnail(request, source));
 }

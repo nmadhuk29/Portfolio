@@ -62,12 +62,12 @@ export async function readObjectStart(key: string, length: number) {
   return new Uint8Array(await response.arrayBuffer()).subarray(0, length);
 }
 
-export type StoredObject = Readonly<{ key: string; bytes: number; lastModified: Date }>;
+type StoredObject = Readonly<{ key: string; bytes: number; lastModified: Date }>;
 
 const xmlText = (xml: string, tag: string) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(xml)?.[1];
 
 /** One ListObjectsV2 page: its objects, and the token for the next page if there is one. */
-export function parseListPage(xml: string) {
+function parseListPage(xml: string) {
   const objects: StoredObject[] = [];
   for (const [, entry = ""] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
     const key = xmlText(entry, "Key");

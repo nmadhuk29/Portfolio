@@ -27,7 +27,7 @@ function getCardLabel(card: Room["cards"][number]) {
   switch (card.type) {
     case "polaroid":
     case "video":
-      return card.caption;
+      return card.caption.trim() || card.subCaption.trim() || card.tag;
     case "note":
     case "quote":
       return card.text;
@@ -43,7 +43,15 @@ function getCardLabel(card: Room["cards"][number]) {
    otherwise. Resolved through the same helpers the work board uses, so a link
    pinned here behaves exactly as it does there - including a still that fails
    to load stepping aside instead of leaving a broken image on the card. */
-function VideoCardFace({ card, fallbackImage }: { card: VideoCard; fallbackImage: FallbackImage }) {
+function VideoCardFace({
+  card,
+  fallbackImage,
+  eager,
+}: {
+  card: VideoCard;
+  fallbackImage: FallbackImage;
+  eager: boolean;
+}) {
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const reel = resolveReel(card);
   const still = reelThumbnail(reel, failed);
@@ -69,6 +77,7 @@ function VideoCardFace({ card, fallbackImage }: { card: VideoCard; fallbackImage
             alt={face.alt}
             fill
             sizes="220px"
+            eager={eager}
             onError={() => setFailed((current) => new Set(current).add(face.url))}
           />
         ) : null}
@@ -83,17 +92,19 @@ function VideoCardFace({ card, fallbackImage }: { card: VideoCard; fallbackImage
   );
 }
 
-function cardContent(card: Room["cards"][number], fallbackImage: FallbackImage) {
+function cardContent(card: Room["cards"][number], fallbackImage: FallbackImage, eager = false) {
   switch (card.type) {
     case "video":
-      return <VideoCardFace card={card} fallbackImage={fallbackImage} />;
+      return <VideoCardFace card={card} fallbackImage={fallbackImage} eager={eager} />;
     case "polaroid": {
       const image = imageOrFallback(card.image, fallbackImage, card.caption);
 
       return (
         <>
           <span className={`mood-card__image ${card.tint}`}>
-            {image ? <MediaImage src={image.url} alt={image.alt} fill sizes="220px" /> : null}
+            {image ? (
+              <MediaImage src={image.url} alt={image.alt} fill sizes="220px" eager={eager} />
+            ) : null}
             <span className="mood-card__image-label">{card.tag}</span>
           </span>
           <b>{card.caption}</b>
@@ -203,7 +214,7 @@ function cardMedia(card: ViewableCard, fallbackImage: FallbackImage) {
       <ReelEmbed
         key={reel.embed}
         src={reel.embed}
-        title={`${card.caption} video`}
+        title={`${getCardLabel(card)} video`}
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
         still={reel.thumbnail}
         stillSizes="220px"
@@ -285,7 +296,9 @@ function Sketchbook({
                     viewable ? `${card.type === "video" ? "Play" : "View"} ${label}` : undefined
                   }
                 >
-                  {cardContent(card, fallbackImage)}
+                  {/* The first page is what a phone opens on. A desktop hides the book but shows the
+                      same pictures on its board, so nothing extra is fetched there. */}
+                  {cardContent(card, fallbackImage, pageIndex === 0)}
                 </div>
               );
             })}
@@ -372,12 +385,12 @@ export function MoodBoard({ data, fallbackImage = null, contact }: MoodBoardProp
   const [moveAnnouncement, setMoveAnnouncement] = useState("");
   const canReposition = data.allowDrag;
 
-  const reset = useCallback(() => setPositions({}), []);
+  const resetCards = useCallback(() => setPositions({}), []);
   /* Cards are dealt one to a cell of a notional grid, which cell they get
      decided at random, and then jogged about inside it. Drawing each position
      at random instead piles three cards into one corner and leaves a hole
      beside it - the clumping a shuffle is meant to undo. */
-  const shuffle = useCallback(() => {
+  const shuffleCards = useCallback(() => {
     const columns = Math.ceil(Math.sqrt(data.cards.length));
     const rows = Math.ceil(data.cards.length / columns);
     const cells = data.cards.map((_, index) => index);
@@ -412,7 +425,7 @@ export function MoodBoard({ data, fallbackImage = null, contact }: MoodBoardProp
   useEffect(() => {
     // Random positions can only be drawn after hydration, or server and client markup disagree.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    shuffle();
+    shuffleCards();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -427,7 +440,7 @@ export function MoodBoard({ data, fallbackImage = null, contact }: MoodBoardProp
   }, [playing]);
 
   useEffect(() => {
-    const finish = () => {
+    const endDrag = () => {
       const drag = dragRef.current;
       // Without this guard every pointerup anywhere on the page rebuilt the
       // whole position map and re-rendered the board.
@@ -445,11 +458,11 @@ export function MoodBoard({ data, fallbackImage = null, contact }: MoodBoardProp
       dragRef.current = null;
       setDragged(null);
     };
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
     return () => {
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
     };
   }, []);
 
@@ -605,10 +618,10 @@ export function MoodBoard({ data, fallbackImage = null, contact }: MoodBoardProp
           <p>{data.intro}</p>
           {data.showShuffle ? (
             <div>
-              <button type="button" onClick={shuffle}>
+              <button type="button" onClick={shuffleCards}>
                 {data.shuffleLabel}
               </button>
-              <button type="button" onClick={reset}>
+              <button type="button" onClick={resetCards}>
                 {data.resetLabel}
               </button>
             </div>

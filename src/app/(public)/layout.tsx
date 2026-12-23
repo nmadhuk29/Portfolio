@@ -7,7 +7,7 @@ import { realImage } from "@/lib/placeholders";
 import { shareImageFor } from "@/lib/share-image";
 import { DESIGN_WIDTH, PHONE_MAX_WIDTH, siteScale } from "@/lib/site-scale";
 import { getSiteUrl } from "@/lib/site-url";
-import { defaultSiteSettings } from "@/schemas/settings";
+import { defaultSiteSettings } from "@/schemas/settings-defaults";
 
 type PublicLayoutProps = Readonly<{
   children: React.ReactNode;

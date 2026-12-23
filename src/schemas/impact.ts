@@ -15,7 +15,7 @@ export const ImpactSchema = z.object({
       }),
     )
     .length(4)
-    .superRefine((stats, ctx) => flagRepeated(stats, "label", ctx)),
+    .superRefine((stats, ctx) => flagRepeatedValues(stats, "label", ctx)),
   // No IDs here: the page keys collaborators by name, so a name may appear only once.
   worked: z
     .array(
@@ -26,10 +26,10 @@ export const ImpactSchema = z.object({
       }),
     )
     .max(60)
-    .superRefine((worked, ctx) => flagRepeated(worked, "name", ctx)),
+    .superRefine((worked, ctx) => flagRepeatedValues(worked, "name", ctx)),
 });
 
-function flagRepeated<K extends string>(
+function flagRepeatedValues<K extends string>(
   items: readonly Readonly<Record<K, string>>[],
   field: K,
   ctx: z.RefinementCtx,

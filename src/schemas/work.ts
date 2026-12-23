@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { flagRepeatedIds, ItemIdSchema, uniqueIds } from "./item-id";
+import { flagRepeatedIds, ItemIdSchema, requireUniqueIds } from "./item-id";
 import { ExternalLinkSchema } from "./links";
 import { ImageUrlSchema, VideoUrlSchema } from "./media";
 
@@ -64,7 +64,7 @@ export const WorkSchema = z.object({
     .min(1)
     .max(6)
     .superRefine((lanes, ctx) => {
-      uniqueIds(lanes, ctx);
+      requireUniqueIds(lanes, ctx);
       // Across every lane, not per lane: `allOrder` names projects by ID alone.
       flagRepeatedIds(
         lanes.flatMap((lane, laneIndex) =>

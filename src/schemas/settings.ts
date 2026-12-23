@@ -1,49 +1,13 @@
 import { z } from "zod";
-import { ItemIdSchema, uniqueIds } from "./item-id";
+import { ItemIdSchema, requireUniqueIds } from "./item-id";
 import { ImageUrlSchema } from "./media";
+import { defaultSiteSettings } from "./settings-defaults";
 
-const defaultBrand = {
-  name: "madhu",
-  suffix: ".edit",
-  homeLabel: "madhu.edit home",
-};
-
-const defaultNavigation = {
-  captionPrefix: "—",
-  drawingRoomCaption: "The Drawing Room",
-  workLabel: "Work",
-  drawingRoomLabel: "Drawing Room",
-  resumeLabel: "Resume",
-  contactLabel: "Get in touch",
-  portfolioLabel: "Portfolio",
-  skipLinkLabel: "Skip to the work",
-};
-
-const defaultFooter = {
-  eyebrow: "End credits · Bengaluru",
-  craftEyebrow: "The craft",
-  craftHeading: "Built in the cut.",
-  craftDescription: "From the first assembly to the final colour pass.",
-  skills: [
-    { id: "story-edit", number: "01", label: "Story edit" },
-    { id: "premiere", number: "02", label: "Premiere Pro" },
-    { id: "after-effects", number: "03", label: "After Effects" },
-    { id: "colour", number: "04", label: "Colour & finish" },
-    { id: "direction", number: "05", label: "On-camera direction" },
-  ],
-  exploreHeading: "Explore",
-  selectedWorkLabel: "Selected work",
-  experienceLabel: "Experience",
-  copyrightPrefix: "©",
-  closingLine: "Stories shaped in Bengaluru",
-};
-
-export const defaultSiteSettings = {
-  ownerName: "N Madhu Kumar",
+const {
   brand: defaultBrand,
   navigation: defaultNavigation,
   footer: defaultFooter,
-};
+} = defaultSiteSettings;
 
 export const SettingsSchema = z.object({
   seo: z.object({
@@ -92,7 +56,7 @@ export const SettingsSchema = z.object({
               z.object({ id: ItemIdSchema, number: z.string().max(8), label: z.string().max(40) }),
             )
             .max(10)
-            .superRefine(uniqueIds)
+            .superRefine(requireUniqueIds)
             .default(defaultFooter.skills),
           exploreHeading: z.string().max(40).default(defaultFooter.exploreHeading),
           selectedWorkLabel: z.string().max(40).default(defaultFooter.selectedWorkLabel),

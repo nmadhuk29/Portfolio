@@ -6,10 +6,14 @@
      shrink a second time on top of the zoom. */
   --vw: 1vw;
 
+  /* Newsreader (layout.tsx): the small files with the public pages' weights, then the full
+     one for any character they lack. */
+  --f-display: var(--f-display-site), var(--f-display-full);
+  --f-display-medium: var(--f-display-site-medium), var(--f-display-full);
+
   --ember-400: #ff9a3d;
   --ember-500: #ff6a00;
   --ember-600: #ff4d00;
-  --ember-700: #c93b00;
 
   --signal-300: #ffc078;
   --signal-400: #ff9a3d;
@@ -19,7 +23,6 @@
   --ink-950: #050505;
   --ink-900: #090909;
   --ink-850: #101010;
-  --ink-800: #171717;
   --ink-700: #282828;
   --ink-600: #3d3d3d;
   --ink-500: #666;
@@ -27,20 +30,13 @@
   --ink-300: #bdbdbd;
   --ink-200: #d4d4d4;
   --ink-100: #f4f4f4;
-  --ink-50: #fafafa;
-
-  --paper-50: #faf7f2;
   --paper-100: #f4efe7;
-  --paper-200: #ece5da;
   --paper-300: #ded4c6;
-  --paper-400: #c3b6a4;
   --paper-500: #978a78;
   --paper-600: #6e6253;
-  --paper-700: #4a4339;
   --paper-900: #211e19;
 
   --green: #3d7f55;
-  --amber: #976415;
   --red: #b93b33;
 
   --bg: #0b0b0b;
@@ -59,10 +55,6 @@
   --link: var(--signal-400);
   --focus: var(--signal-400);
   --selection: rgba(255, 122, 0, 0.36);
-
-  --d-bg: #050505;
-  --d-rail: #090909;
-  --d-border: #282828;
   --d-text: #fff;
   --d-text2: #d1d1d1;
   --d-muted: #8d8d8d;
@@ -75,8 +67,6 @@
   --r-lg: 10px;
   --r-xl: 16px;
   --rail: 264px;
-
-  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
   --sh-md: 0 6px 18px -6px rgba(0, 0, 0, 0.62);
   --sh-lg: 0 24px 52px -18px rgba(0, 0, 0, 0.82);
   --glow: 0 0 0 1px rgba(255, 154, 61, 0.46), 0 10px 34px -8px rgba(255, 77, 0, 0.58);
@@ -84,20 +74,18 @@
   --e-cut: cubic-bezier(0.2, 0.8, 0.2, 1);
   --e-reveal: cubic-bezier(0.16, 1, 0.3, 1);
   --e-scrub: cubic-bezier(0.65, 0, 0.35, 1);
+}
 
-  --color-bg: var(--bg);
-  --color-panel: var(--surface);
-  --color-text: var(--text);
-  --color-muted: var(--text-muted);
-  --color-signal: var(--accent);
-  --color-focus: var(--focus);
+/* The Studio sets headings and labels up to weight 800, which only the full files have. */
+html:has(.studio-shell) {
+  --f-display: var(--f-display-full);
+  --f-display-medium: var(--f-display-full);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
   --green: #4f9d6b;
-  --amber: #e0a53c;
   --red: #d8483f;
   --bg: var(--ink-950);
   --bg-subtle: #000;
@@ -115,7 +103,6 @@
   --link: var(--signal-400);
   --focus: var(--ember-400);
   --selection: rgba(255, 106, 0, 0.34);
-  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --sh-md: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
   --sh-lg: 0 22px 48px -16px rgba(0, 0, 0, 0.65);
 }
@@ -146,161 +133,6 @@
   50% {
     opacity: 0.25;
     scale: 0.7;
-  }
-}
-
-@keyframes drift {
-  50% {
-    transform: scale(1.12) translate(-3%, 2%);
-  }
-  100% {
-    transform: scale(1.06) translate(2%, -2%);
-  }
-}
-
-@keyframes hero-zoom {
-  to {
-    transform: scale(1.15);
-  }
-}
-
-@keyframes grain {
-  33% {
-    transform: translate(-3%, 2%);
-  }
-  66% {
-    transform: translate(2%, -3%);
-  }
-}
-
-@keyframes eq {
-  50% {
-    transform: scaleY(0.4);
-  }
-}
-
-@keyframes regrade {
-  0% {
-    filter: brightness(0.5) saturate(0.4);
-    transform: scale(1.04);
-  }
-  100% {
-    filter: none;
-    transform: none;
-  }
-}
-
-@keyframes rise {
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sweep {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes hero-rise {
-  to {
-    transform: none;
-  }
-}
-
-@keyframes cut-swap {
-  0% {
-    opacity: 0;
-    transform: translateY(-0.16em) skewX(-8deg);
-    filter: blur(2px);
-  }
-  45% {
-    opacity: 1;
-    filter: blur(0);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes lb-down {
-  to {
-    transform: none;
-  }
-}
-
-@keyframes lb-up {
-  to {
-    transform: none;
-  }
-}
-
-@keyframes rec-blink {
-  50% {
-    opacity: 0.2;
-  }
-}
-
-@keyframes splice-go {
-  0% {
-    opacity: 0.9;
-    transform: translateY(-8px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes wf-pulse {
-  0%,
-  100% {
-    height: 3px;
-    opacity: 0.5;
-  }
-  50% {
-    height: 13px;
-    opacity: 1;
-  }
-}
-
-@keyframes view-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.35;
   }
 }
 

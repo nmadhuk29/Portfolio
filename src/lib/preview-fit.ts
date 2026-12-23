@@ -15,6 +15,6 @@ export function previewScale(pane: Size, content: Size, whole: boolean) {
    more than a tenth of the size it gets from fitting the width alone: a tall
    section shrunk further than that gets hard to read and click, so it scrolls
    instead. */
-export function wholeIsReadable(pane: Size, content: Size) {
+export function isReadableWhole(pane: Size, content: Size) {
   return previewScale(pane, content, true) >= 0.9 * previewScale(pane, content, false);
 }

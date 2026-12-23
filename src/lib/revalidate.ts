@@ -18,7 +18,7 @@ export function contentTag(key: SectionKey) {
   return `content:${key}`;
 }
 
-export function updateContent(key: SectionKey) {
+export function expireContentCache(key: SectionKey) {
   updateTag(contentTag(key));
 }
 

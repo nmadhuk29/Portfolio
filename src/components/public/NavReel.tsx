@@ -1,7 +1,12 @@
 "use client";
 
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
-import { type RollCredit, creditsFor, formatTimecode, runtimeSeconds } from "@/lib/credits-roll";
+import {
+  type RollCredit,
+  creditsFor,
+  formatScrollTimecode,
+  runtimeSeconds,
+} from "@/lib/credits-roll";
 
 // How far down the viewport the playhead reads the page from.
 const PROBE = 0.35;
@@ -120,7 +125,7 @@ export function NavReel({ availability, contactLabel, ownerName }: NavReelProps)
     const labels = chapters.map((chapter) => chapter.label);
     let frame = 0;
 
-    const update = () => {
+    const updatePlayhead = () => {
       frame = 0;
       const probe = window.scrollY + window.innerHeight * PROBE;
       let index = -1;
@@ -131,7 +136,7 @@ export function NavReel({ availability, contactLabel, ownerName }: NavReelProps)
       const length = chapter ? chapter.end - chapter.start : 1;
       const progress = chapter ? Math.min(1, Math.max(0, (probe - chapter.start) / length)) : 0;
       const overall = Math.min(1, Math.max(0, (probe - first.start) / (last.end - first.start)));
-      const timecode = formatTimecode(window.scrollY);
+      const timecode = formatScrollTimecode(window.scrollY);
 
       for (const element of [playerRef.current, panelRef.current]) {
         if (!element) continue;
@@ -160,10 +165,10 @@ export function NavReel({ availability, contactLabel, ownerName }: NavReelProps)
       setActive(index);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(updatePlayhead);
     };
 
-    frame = requestAnimationFrame(update);
+    frame = requestAnimationFrame(updatePlayhead);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       if (frame) cancelAnimationFrame(frame);
@@ -174,7 +179,7 @@ export function NavReel({ availability, contactLabel, ownerName }: NavReelProps)
   // Runtime credits mounted after the last scroll frame start at zero until
   // the next scroll, so give them the current timecode straight away.
   useEffect(() => {
-    const timecode = formatTimecode(window.scrollY);
+    const timecode = formatScrollTimecode(window.scrollY);
     for (const element of [playerRef.current, panelRef.current]) {
       element?.querySelectorAll("[data-runtime]").forEach((node) => {
         node.textContent = timecode;

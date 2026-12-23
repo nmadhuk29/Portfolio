@@ -9,7 +9,15 @@ import { studioContentSecurityPolicy } from "@/lib/studio-csp";
 // Kept as `middleware.ts` despite Next 16's deprecation warning: `proxy.ts` only runs on the Node.js
 // runtime, and OpenNext's Cloudflare adapter marks Node.js middleware experimental and unmaintained.
 // This file compiles to edge middleware, which the Worker build supports. Rename it once it does.
-const STUDIO_PASSTHROUGH = ["/login", "/api", "/_next", "/favicon.ico", "/studio"];
+const STUDIO_PASSTHROUGH = [
+  "/login",
+  "/api",
+  "/_next",
+  "/favicon.ico",
+  "/favicon.svg",
+  "/apple-touch-icon.png",
+  "/studio",
+];
 
 /* On the Studio deployment every page gets a fresh nonce and a CSP that allows only scripts
    carrying it (src/lib/studio-csp.ts). The policy goes on the request too: that is where

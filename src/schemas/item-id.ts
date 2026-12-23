@@ -26,7 +26,7 @@ export function flagRepeatedIds(entries: readonly IdAt[], ctx: z.RefinementCtx, 
 }
 
 /** For a list's `.superRefine`: two items with one ID would edit and render as one. */
-export function uniqueIds(items: readonly Readonly<{ id: string }>[], ctx: z.RefinementCtx) {
+export function requireUniqueIds(items: readonly Readonly<{ id: string }>[], ctx: z.RefinementCtx) {
   flagRepeatedIds(
     items.map((item, index) => ({ id: item.id, path: [index, "id"] })),
     ctx,

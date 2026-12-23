@@ -20,7 +20,7 @@ export function useScrollPager(ref: RefObject<HTMLElement | null>, count: number
     if (!element) return;
     let frame = 0;
 
-    const read = () => {
+    const updatePage = () => {
       frame = 0;
       const next = pagerState(
         element.scrollLeft,
@@ -33,17 +33,17 @@ export function useScrollPager(ref: RefObject<HTMLElement | null>, count: number
       );
     };
     // One read per frame: scroll events arrive far faster than the dots can change.
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(read);
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updatePage);
     };
 
-    schedule();
-    element.addEventListener("scroll", schedule, { passive: true });
-    const observer = new ResizeObserver(schedule);
+    scheduleUpdate();
+    element.addEventListener("scroll", scheduleUpdate, { passive: true });
+    const observer = new ResizeObserver(scheduleUpdate);
     observer.observe(element);
     return () => {
       if (frame) cancelAnimationFrame(frame);
-      element.removeEventListener("scroll", schedule);
+      element.removeEventListener("scroll", scheduleUpdate);
       observer.disconnect();
     };
   }, [ref, count]);

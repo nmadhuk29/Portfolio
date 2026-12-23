@@ -23,7 +23,7 @@ function fromBase64(value: string) {
   return new Uint8Array(Buffer.from(value, "base64"));
 }
 
-async function derive(password: string, salt: Uint8Array, iterations: number) {
+async function deriveKey(password: string, salt: Uint8Array, iterations: number) {
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(password),
@@ -41,7 +41,7 @@ async function derive(password: string, salt: Uint8Array, iterations: number) {
 
 export async function hashPassword(password: string) {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-  const derived = await derive(password, salt, ITERATIONS);
+  const derived = await deriveKey(password, salt, ITERATIONS);
   return [ALGORITHM, ITERATIONS, toBase64(salt), toBase64(derived)].join("$");
 }
 
@@ -75,7 +75,7 @@ export async function verifyPassword(password: string, stored: string) {
 
   const salt = fromBase64(parts[2] ?? "");
   const expected = fromBase64(parts[3] ?? "");
-  const actual = await derive(password, salt, iterations);
+  const actual = await deriveKey(password, salt, iterations);
   if (actual.length !== expected.length) return false;
 
   // Constant-time comparison: bailing out on the first mismatched byte would let a timing

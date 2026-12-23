@@ -10,7 +10,7 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-function formatTimecode(elapsedMs: number) {
+function formatElapsedTimecode(elapsedMs: number) {
   const seconds = Math.floor(elapsedMs / 1000);
   const frames = Math.floor((elapsedMs % 1000) / (1000 / framesPerSecond));
 
@@ -38,7 +38,7 @@ export function useTimecode() {
     let isOnScreen = true;
 
     const tick = () => {
-      const text = formatTimecode(performance.now());
+      const text = formatElapsedTimecode(performance.now());
       if (text !== lastText) {
         lastText = text;
         node.textContent = text;

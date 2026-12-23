@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ItemIdSchema, uniqueIds } from "./item-id";
+import { ItemIdSchema, requireUniqueIds } from "./item-id";
 import { ImageUrlSchema } from "./media";
 
 export const ExperienceSchema = z.object({
@@ -42,7 +42,7 @@ export const ExperienceSchema = z.object({
       }),
     )
     .max(20)
-    .superRefine(uniqueIds),
+    .superRefine(requireUniqueIds),
 });
 
 export type Experience = z.infer<typeof ExperienceSchema>;

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { MoodBoard } from "@/components/public/MoodBoard";
 import { getAbout, getContact, getRoom, getSettings } from "@/lib/content";
 import { shareImageFor } from "@/lib/share-image";
-import { defaultSiteSettings } from "@/schemas/settings";
+import { defaultSiteSettings } from "@/schemas/settings-defaults";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, about] = await Promise.all([getSettings(), getAbout()]);

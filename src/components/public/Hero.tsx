@@ -56,29 +56,39 @@ export function Hero({ data, heading }: HeroProps) {
     /* An upload is swapped for an edge-cached re-encode: the originals run to ~20 Mbit/s, and
        R2's own responses are not cached at the edge. 1920 keeps full HD on desktop at about
        half the bytes; phones get 1280, about a fifth. A phone plays the vertical cut when
-       there is one, at 720 wide. */
-    const attach = () => {
+       there is one, at 720 wide; without one, an upright hero gets the middle of the picture
+       only, at the same detail: the rest would download just to be cropped off by the CSS. */
+    const attachVideo = () => {
       const onPhone = window.matchMedia(PHONE).matches;
       const source = onPhone && phoneVideoUrl ? phoneVideoUrl : data.bgVideo.url;
-      const width = source === phoneVideoUrl ? 720 : window.screen.width > 900 ? 1920 : 1280;
+      const box = videoRef.current;
+      const upright = !!box && box.offsetWidth / box.offsetHeight <= 3 / 4;
+      const size =
+        source === phoneVideoUrl
+          ? "width=720"
+          : window.screen.width > 900
+            ? "width=1920"
+            : upright
+              ? "width=540,height=720,fit=cover"
+              : "width=1280";
       originalSrc.current = source;
-      setVideoSrc(transformedVideoSrc(source, `mode=video,width=${width}`) ?? source);
+      setVideoSrc(transformedVideoSrc(source, `mode=video,${size}`) ?? source);
     };
     // Safari has no requestIdleCallback; a short timeout after `load` is close enough there.
-    const whenIdle = () => {
+    const attachWhenIdle = () => {
       if (typeof window.requestIdleCallback === "function") {
-        const handle = window.requestIdleCallback(attach, { timeout: 2000 });
+        const handle = window.requestIdleCallback(attachVideo, { timeout: 2000 });
         cancelPending = () => window.cancelIdleCallback(handle);
       } else {
-        const handle = window.setTimeout(attach, 200);
+        const handle = window.setTimeout(attachVideo, 200);
         cancelPending = () => window.clearTimeout(handle);
       }
     };
 
-    if (document.readyState === "complete") whenIdle();
-    else window.addEventListener("load", whenIdle, { once: true });
+    if (document.readyState === "complete") attachWhenIdle();
+    else window.addEventListener("load", attachWhenIdle, { once: true });
     return () => {
-      window.removeEventListener("load", whenIdle);
+      window.removeEventListener("load", attachWhenIdle);
       cancelPending();
     };
   }, [data.bgVideo.url, phoneVideoUrl]);

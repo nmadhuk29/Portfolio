@@ -9,7 +9,7 @@ import { ImpactStrip } from "@/components/public/ImpactStrip";
 import { Testimonials } from "@/components/public/Testimonials";
 import { WorkConsole } from "@/components/public/WorkConsole";
 import { sectionTimeline } from "@/lib/section-timeline";
-import { defaultSiteSettings } from "@/schemas/settings";
+import { defaultSiteSettings } from "@/schemas/settings-defaults";
 import {
   getAbout,
   getClients,

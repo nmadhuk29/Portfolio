@@ -109,7 +109,7 @@ Backups: take regular PostgreSQL backups at the database host and keep a copy of
 
 ## 8. Security posture
 
-Done in code: bcrypt passwords with length limits, database-backed sessions that can be revoked, sign-in throttling, per-request CSP nonce on the Studio, signed single-file upload URLs with content type, file-signature checks, no `eval`, errors logged without leaking internals, and a security audit on 2026-11-04 whose findings were addressed.
+Done in code: PBKDF2-hashed passwords with length limits, database-backed sessions that can be revoked, sign-in throttling, per-request CSP nonce on the Studio, signed single-file upload URLs with content type, file-signature checks, no `eval`, errors logged without leaking internals, and a security audit on 2026-11-04 whose findings were addressed.
 
 Settings that live only in the dashboards, and must be checked after transfer (details in `DEPLOYMENT.md`, "Security settings outside the repository"):
 

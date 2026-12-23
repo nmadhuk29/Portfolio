@@ -5,26 +5,11 @@ import { Prisma, Status } from "@/generated/prisma/client";
 import { requireOwner } from "@/auth";
 import { sectionDefaults } from "@/lib/content";
 import { getDb } from "@/lib/db";
+import { toInputJson } from "@/lib/input-json";
 import { shareMediaReferenceLock } from "@/lib/media-usage";
-import { publicPaths, refreshLiveSite, updateContent } from "@/lib/revalidate";
+import { publicPaths, refreshLiveSite, expireContentCache } from "@/lib/revalidate";
 import { sectionKeys } from "@/lib/sections";
 import type { PublishResult, RevertResult } from "@/actions/publish-types";
-
-function toInputJsonValue(value: unknown): Prisma.InputJsonValue | null {
-  if (value === null) return null;
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return value;
-  }
-  if (Array.isArray(value)) return value.map(toInputJsonValue);
-  if (typeof value === "object") return toInputJson(value);
-  throw new Error("Section data must be JSON serializable.");
-}
-
-function toInputJson(value: object): Prisma.InputJsonObject {
-  return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [key, toInputJsonValue(entry)]),
-  );
-}
 
 function toSectionInputJson(value: unknown): Prisma.InputJsonObject {
   if (value === null || Array.isArray(value) || typeof value !== "object") {
@@ -34,7 +19,7 @@ function toSectionInputJson(value: unknown): Prisma.InputJsonObject {
 }
 
 function revalidatePublishedContent() {
-  for (const key of sectionKeys) updateContent(key);
+  for (const key of sectionKeys) expireContentCache(key);
   for (const path of publicPaths) revalidatePath(path, "layout");
   revalidatePath("/studio", "layout");
 }

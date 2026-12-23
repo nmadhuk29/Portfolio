@@ -1,14 +1,40 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Hanken_Grotesk, JetBrains_Mono, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// Titles, quotes and big numbers. opsz lets the serif tighten up at headline sizes.
-const display = Newsreader({
+/* Titles, quotes and big numbers. opsz lets the serif tighten up at headline sizes. These are
+   Google's own Newsreader files cut to the weights the public pages use: next/font/google
+   cannot fix the weight and keep opsz, and every weight together is 100 KB more. */
+const display = localFont({
+  src: [
+    { path: "../fonts/newsreader-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/newsreader-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  // displayFull comes next in the stack and brings its own size-matched fallback.
+  adjustFontFallback: false,
+  variable: "--f-display-site",
+});
+
+// Subheadings, all below the fold: a family of its own so it is not preloaded with the two above,
+// which would hold back the stylesheet and the first paint.
+const displayMedium = localFont({
+  src: "../fonts/newsreader-500.woff2",
+  weight: "500",
+  preload: false,
+  adjustFontFallback: false,
+  variable: "--f-display-site-medium",
+});
+
+// Every weight and script: the Studio's bold labels, and any character the files above lack.
+// Not preloaded, so a page that needs neither never downloads it. See --f-display in tokens.css.
+const displayFull = Newsreader({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
-  variable: "--f-display",
+  preload: false,
+  variable: "--f-display-full",
 });
 
 // Everything read or clicked: body copy, navigation, buttons, labels and captions.
@@ -34,7 +60,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    // iOS ignores an SVG here; it rounds the corners itself, so this one is a full square.
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -50,7 +77,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       lang="en"
       data-theme="dark"
       data-scroll-behavior="smooth"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${display.variable} ${displayMedium.variable} ${displayFull.variable} ${body.variable} ${mono.variable}`}
     >
       <body>
         {children}

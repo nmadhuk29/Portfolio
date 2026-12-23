@@ -24,19 +24,19 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, open: boolean
     if (!open || !dialog) return;
 
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const controls = () =>
+    const visibleControls = () =>
       [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
         (control) => control.getClientRects().length > 0,
       );
     /* Never an iframe: a cross-origin player keeps every keypress, so Escape and the
        arrow keys would never reach the page while it held focus. */
-    const start = () =>
-      controls().find((control) => !(control instanceof HTMLIFrameElement)) ?? dialog;
-    start().focus();
+    const firstFocusTarget = () =>
+      visibleControls().find((control) => !(control instanceof HTMLIFrameElement)) ?? dialog;
+    firstFocusTarget().focus();
 
     const wrapTab = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      const items = controls();
+      const items = visibleControls();
       const first = items[0] ?? dialog;
       const last = items.at(-1) ?? dialog;
       if (event.shiftKey && document.activeElement === first) {
@@ -49,7 +49,7 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, open: boolean
     };
     const keepInside = (event: FocusEvent) => {
       if (event.target instanceof Node && !dialog.contains(event.target)) {
-        start().focus();
+        firstFocusTarget().focus();
       }
     };
 

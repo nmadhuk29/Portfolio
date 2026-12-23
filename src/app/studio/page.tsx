@@ -6,7 +6,7 @@ import { ShareImage } from "@/components/studio/ShareImage";
 import { Status } from "@/generated/prisma/client";
 import { getAbout, getContact, getSettings } from "@/lib/content";
 import { shareImageFor } from "@/lib/share-image";
-import { type DraftPart, partEdited } from "@/lib/draft-diff";
+import { type DraftPart, isPartEdited } from "@/lib/draft-diff";
 import type { SectionKey } from "@/lib/sections";
 import { getPublishChecks, getRecentActivity, getSectionRows, getStorageUsage } from "@/lib/studio";
 import { getStudioDraftVersion } from "@/lib/studio-drafts";
@@ -51,7 +51,7 @@ export default async function StudioHomePage() {
   const checks = [...allChecks].sort((a, b) => Number(a.ok) - Number(b.ok));
 
   const drafts = rows.filter((row) => row.status === Status.DRAFT);
-  const isEdited = (section: SectionKey, part?: DraftPart) => partEdited(rows, section, part);
+  const isEdited = (section: SectionKey, part?: DraftPart) => isPartEdited(rows, section, part);
   const sections = studioTabs.flatMap((tab) =>
     tab.section
       ? [

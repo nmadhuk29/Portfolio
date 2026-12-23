@@ -6,7 +6,7 @@ import {
   uploadEndpointNames,
 } from "@/lib/upload-endpoints";
 
-export { acceptAttribute, isAllowedMimeType, normalizeMimeType } from "@/lib/upload-endpoints";
+export { isAllowedMimeType, normalizeMimeType } from "@/lib/upload-endpoints";
 
 export type { UploadEndpoint };
 

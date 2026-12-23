@@ -48,7 +48,7 @@ export function ContactBlock({
   // The Message tab can disappear under a selection, e.g. while editing in the Studio.
   const current = tabs.includes(active) ? active : "email";
 
-  const select = (tab: Tab) => {
+  const selectTab = (tab: Tab) => {
     setActive(tab);
     document.getElementById(`${id}-tab-${tab}`)?.focus();
   };
@@ -58,7 +58,7 @@ export function ContactBlock({
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    select(tabs[(tabs.indexOf(current) + step + tabs.length) % tabs.length]!);
+    selectTab(tabs[(tabs.indexOf(current) + step + tabs.length) % tabs.length]!);
   };
 
   const copyEmail = () => {

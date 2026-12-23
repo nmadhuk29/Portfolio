@@ -56,7 +56,7 @@ async function startSession(userId: string, verifiedHash: string) {
   return started ? sessionToken : null;
 }
 
-export const { auth, handlers, signIn, signOut } = NextAuth({
+const { auth, handlers, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
@@ -127,6 +127,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     }),
   ],
 });
+
+export { handlers, signOut };
 
 /** The signed-in owner, or null when there is no valid owner session. Cached per request, so
     the Studio layout and page checking it together cost one lookup. */

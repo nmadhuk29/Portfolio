@@ -2,8 +2,8 @@ import { cache } from "react";
 import { Status } from "@/generated/prisma/client";
 import { getAbout, getContact, getResume, getSettings, getWork } from "@/lib/content";
 import { getDb, isDatabaseConfigured } from "@/lib/db";
-import { partEdited } from "@/lib/draft-diff";
-import { publishChecks } from "@/lib/publish-checks";
+import { isPartEdited } from "@/lib/draft-diff";
+import { runPublishChecks } from "@/lib/publish-checks";
 import { sectionKeys } from "@/lib/sections";
 import { editedLabels, type StudioShellData } from "@/lib/studio-nav";
 
@@ -26,11 +26,6 @@ export const getSectionRows = cache(async () => {
   });
 });
 
-export const hasPendingChanges = cache(async () => {
-  const sections = await getSectionRows();
-  return sectionKeys.some((key) => partEdited(sections, key));
-});
-
 /** What a visitor would notice is missing, checked against the drafts as they stand. */
 export const getPublishChecks = cache(async () => {
   const [rows, resume, settings, work, contact, about] = await Promise.all([
@@ -42,7 +37,7 @@ export const getPublishChecks = cache(async () => {
     getAbout(Status.DRAFT),
   ]);
 
-  return publishChecks({
+  return runPublishChecks({
     resume,
     settings,
     work,
@@ -56,14 +51,10 @@ export const getPublishChecks = cache(async () => {
 });
 
 export async function getStudioShellData(): Promise<StudioShellData> {
-  const [hasUnpublishedChanges, rows, checks] = await Promise.all([
-    hasPendingChanges(),
-    getSectionRows(),
-    getPublishChecks(),
-  ]);
+  const [rows, checks] = await Promise.all([getSectionRows(), getPublishChecks()]);
 
   return {
-    hasUnpublishedChanges,
+    hasUnpublishedChanges: sectionKeys.some((key) => isPartEdited(rows, key)),
     edited: editedLabels(rows),
     flagged: checks.flatMap((check) => (check.ok ? [] : [check.label])),
   };

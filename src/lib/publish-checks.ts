@@ -36,7 +36,7 @@ function countMissingAlt(value: unknown): number {
 }
 
 /** What a visitor would notice is missing, worked out from the drafts before they go live. */
-export function publishChecks({
+export function runPublishChecks({
   resume,
   settings,
   work,

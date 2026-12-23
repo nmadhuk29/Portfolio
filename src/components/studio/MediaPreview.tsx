@@ -12,7 +12,7 @@ import { useDialogFocus } from "@/lib/use-dialog-focus";
    full size - a photo in a viewer, an upload in a player, a pasted YouTube or
    LinkedIn link in the same embed the site's own pop-up uses. */
 
-export type PreviewSource =
+type PreviewSource =
   | Readonly<{ kind: "image"; src: string; alt: string }>
   | Readonly<{ kind: "video"; src: string; poster?: string }>
   | Readonly<{

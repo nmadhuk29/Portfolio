@@ -31,18 +31,6 @@ export function getInstagramEmbed(value: string | null) {
   return shortcode ? `https://www.instagram.com/p/${shortcode}/embed/` : null;
 }
 
-/* A reel is shot vertically and a feed post is usually square, so the pop-up has
-   to know which shape to open at rather than forcing everything into 16:9. */
-export function isInstagramReel(value: string | null) {
-  if (!getInstagramShortcode(value)) return null;
-
-  try {
-    return /^(?:\/[A-Za-z0-9._]+)?\/reels?\//.test(new URL(value!).pathname);
-  } catch {
-    return false;
-  }
-}
-
 export function getInstagramThumbnail(value: string | null) {
   const shortcode = getInstagramShortcode(value);
   // One address per post however it was linked (reel, profile path, query string), so they

@@ -15,6 +15,8 @@ type MediaImageProps = Readonly<{
   // For an image inside a draggable card, so dragging moves the card, not the picture.
   draggable?: boolean;
   className?: string;
+  // For a picture on screen as the page opens: fetched at once instead of lazily.
+  eager?: boolean;
 }>;
 
 /* Uploads and our LinkedIn/Instagram thumbnail routes go through the Cloudflare loader
@@ -32,12 +34,15 @@ export function MediaImage({
   onError,
   draggable,
   className,
+  eager = false,
 }: MediaImageProps) {
   const skipLoader = !loaderSourceUrl(src);
+  const priority = eager ? ({ loading: "eager", fetchPriority: "high" } as const) : {};
   return fill ? (
     <Image
       src={src}
       alt={alt}
+      {...priority}
       fill
       sizes={sizes}
       unoptimized={skipLoader}
@@ -49,6 +54,7 @@ export function MediaImage({
     <Image
       src={src}
       alt={alt}
+      {...priority}
       width={width}
       height={height}
       sizes={sizes}

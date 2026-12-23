@@ -96,7 +96,7 @@ export const sectionDocs: Record<SectionKey, Readonly<{ summary: string; media: 
   },
 };
 
-export function labelFor(key: string) {
+function humanizeKey(key: string) {
   return key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
 }
 
@@ -948,7 +948,7 @@ export function describeField(path: readonly (string | number)[]): FieldDoc {
     return rule.doc;
   }
 
-  return { label: labelFor(key) };
+  return { label: humanizeKey(key) };
 }
 
 export function fieldLabel(path: readonly (string | number)[]) {
